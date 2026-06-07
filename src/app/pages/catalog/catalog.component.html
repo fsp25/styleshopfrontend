@@ -1,0 +1,102 @@
+<div class="catalog-page">
+  <!-- Filtros -->
+  <div class="filters">
+    <input type="text" [(ngModel)]="buscar" (ngModelChange)="load()"
+           placeholder="🔍 Buscar productos..." class="search-input">
+
+    <select [(ngModel)]="categoria" (ngModelChange)="load()" class="cat-select">
+      <option value="">Todas las categorías</option>
+      @for (c of categorias.slice(1); track c) {
+        <option [value]="c">{{ c | titlecase }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Grid -->
+  @if (loading()) {
+    <div class="loading-grid">
+      @for (i of [1,2,3,4,5,6,7,8]; track i) {
+        <div class="skeleton-card"></div>
+      }
+    </div>
+  } @else if (products().length === 0) {
+    <div class="empty">
+      <p>😕 No encontramos productos con esos filtros.</p>
+    </div>
+  } @else {
+    <div class="products-grid">
+      @for (p of products(); track p._id) {
+        <div class="product-card" (click)="openModal(p)">
+          @if (p.descuento > 0) {
+            <div class="badge-discount">-{{ p.descuento }}%</div>
+          }
+          <div class="card-img">
+            <img [src]="'assets/images/' + p.imagen_url" [alt]="p.nombre"
+                 (error)="$any($event.target).src='assets/images/placeholder.png'">
+          </div>
+          <div class="card-body">
+            <span class="cat-tag">{{ p.categoria }}</span>
+            <h3>{{ p.nombre }}</h3>
+            <div class="price-row">
+              @if (p.descuento > 0) {
+                <span class="original">${{ p.precio | number:'1.2-2' }}</span>
+              }
+              <span class="final">${{ discountedPrice(p) | number:'1.2-2' }}</span>
+            </div>
+            <div class="stock-info" [class.low]="p.stock < 5">
+              {{ p.stock > 0 ? (p.stock < 5 ? '⚠️ Últimas ' + p.stock + ' unidades' : '✅ En stock') : '❌ Agotado' }}
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Modal detalle producto -->
+@if (selected) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeModal()">✕</button>
+      <div class="modal-img">
+        <img [src]="'assets/images/' + selected.imagen_url" [alt]="selected.nombre"
+             (error)="$any($event.target).src='assets/images/placeholder.png'">
+      </div>
+      <div class="modal-info">
+        <span class="cat-tag">{{ selected.categoria }}</span>
+        <h2>{{ selected.nombre }}</h2>
+        <p class="desc">{{ selected.descripcion }}</p>
+
+        <div class="price-big">
+          @if (selected.descuento > 0) {
+            <span class="original">${{ selected.precio | number:'1.2-2' }}</span>
+            <span class="tag-off">-{{ selected.descuento }}%</span>
+          }
+          <span class="final">${{ discountedPrice(selected) | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="selector-group">
+          <label>Talla</label>
+          <div class="chips">
+            @for (t of selected.tallas; track t) {
+              <button [class.active]="selectedTalla === t" (click)="selectedTalla = t" class="chip">{{ t }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <label>Color</label>
+          <div class="chips">
+            @for (c of selected.colores; track c) {
+              <button [class.active]="selectedColor === c" (click)="selectedColor = c" class="chip">{{ c }}</button>
+            }
+          </div>
+        </div>
+
+        <button class="btn-primary full" [disabled]="selected.stock === 0" (click)="addToCart()">
+          {{ selected.stock === 0 ? 'Agotado' : '🛍️ Agregar al carrito' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

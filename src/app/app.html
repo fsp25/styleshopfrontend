@@ -1,0 +1,45 @@
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="brand" routerLink="/catalog">Style<span>Shop</span></div>
+
+    <div class="nav-links">
+      <a routerLink="/catalog"  routerLinkActive="active">Catálogo</a>
+      @if (auth.currentUser()) {
+        <a routerLink="/orders" routerLinkActive="active">Mis Pedidos</a>
+      }
+    </div>
+
+    <div class="nav-actions">
+      <button class="btn-cart" routerLink="/cart">
+        🛍️ Carrito
+        @if (cart.totalItems() > 0) {
+          <span class="badge">{{ cart.totalItems() }}</span>
+        }
+      </button>
+
+      @if (!auth.currentUser()) {
+        <button class="btn-login-nav" routerLink="/login">Iniciar Sesión</button>
+      } @else {
+        <div class="user-chip">
+          <span>👋 {{ auth.currentUser()?.nombre }}</span>
+          <button class="btn-logout" (click)="logout()">Salir</button>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrapper">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="main-footer">
+  <p>&copy; 2025 StyleShop — Moda con estilo. Hecho con Angular & Node.js</p>
+</footer>
+
+<!-- Toast notifications -->
+<div class="toast-container">
+  @if (notify.message()) {
+    <div class="toast" [ngClass]="notify.type()">{{ notify.message() }}</div>
+  }
+</div>

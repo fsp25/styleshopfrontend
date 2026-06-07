@@ -1,0 +1,44 @@
+<div class="cart-page">
+  <h2>Tu Carrito 🛍️</h2>
+
+  @if (cart.items().length === 0) {
+    <div class="cart-empty">
+      <p>Tu carrito está vacío.</p>
+      <a routerLink="/catalog" class="btn-primary">Ver catálogo</a>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <!-- Items -->
+      <div class="cart-items">
+        @for (item of cart.items(); track item.product._id + item.talla + item.color) {
+          <div class="cart-row">
+            <img [src]="'assets/images/' + item.product.imagen_url" [alt]="item.product.nombre"
+                 (error)="$any($event.target).src='assets/images/placeholder.png'">
+            <div class="row-info">
+              <h4>{{ item.product.nombre }}</h4>
+              <p>Talla: <strong>{{ item.talla }}</strong> &nbsp; Color: <strong>{{ item.color }}</strong></p>
+              <p class="unit-price">${{ (item.product.precio_final ?? item.product.precio) | number:'1.2-2' }} c/u</p>
+            </div>
+            <div class="row-qty">
+              <button (click)="updateQty(item.product._id, item.talla, item.color, item.cantidad - 1)">−</button>
+              <span>{{ item.cantidad }}</span>
+              <button (click)="updateQty(item.product._id, item.talla, item.color, item.cantidad + 1)">+</button>
+            </div>
+            <div class="row-subtotal">${{ ((item.product.precio_final ?? item.product.precio) * item.cantidad) | number:'1.2-2' }}</div>
+            <button class="btn-remove" (click)="remove(item.product._id, item.talla, item.color)">🗑️</button>
+          </div>
+        }
+      </div>
+
+      <!-- Resumen -->
+      <div class="cart-summary">
+        <h3>Resumen del pedido</h3>
+        <div class="summary-row"><span>Artículos ({{ cart.totalItems() }})</span><span>${{ cart.totalPrice() | number:'1.2-2' }}</span></div>
+        <div class="summary-row"><span>Envío</span><span class="free">Gratis</span></div>
+        <div class="summary-total"><span>Total</span><span>${{ cart.totalPrice() | number:'1.2-2' }}</span></div>
+        <button class="btn-primary full" (click)="goCheckout()">Proceder al pago →</button>
+        <a routerLink="/catalog" class="btn-continue">← Seguir comprando</a>
+      </div>
+    </div>
+  }
+</div>
